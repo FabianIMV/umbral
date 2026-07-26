@@ -1,0 +1,16 @@
+{
+  "name": "Umbral",
+  "short_name": "Umbral",
+  "description": "Inducción de estados hipnagógicos y consciencia liminal: Ganzfeld, respiración pausada, umbral hipnagógico y bitácora. Todo local.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060607",
+  "theme_color": "#060607",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

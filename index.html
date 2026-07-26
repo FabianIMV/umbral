@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060607">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Herramienta de inducción de estados hipnagógicos y consciencia liminal. Ganzfeld, respiración pausada, umbral hipnagógico y bitácora. Todo local, sin cuentas.">
+<title>Umbral</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#060607;
+    --bg2:#0c0c0e;
+    --fg:#c4bdb5;
+    --dim:#75706b;
+    --dimmer:#4a4744;
+    --line:#1b1b1e;
+    --line2:#2a2a2e;
+    --accent:#9a7b6b;
+    --warn:#8f6a4a;
+    --pad:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg)}
+  body{
+    font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100dvh;
+    overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:calc(var(--pad) + env(safe-area-inset-top)) var(--pad) calc(64px + env(safe-area-inset-bottom))}
+  h1,h2,h3{font-weight:500;letter-spacing:.01em;margin:0}
+  h1{font-size:19px}
+  h2{font-size:17px;margin-bottom:10px}
+  h3{font-size:14px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;font-weight:500}
+  p{margin:0 0 12px}
+  small,.small{font-size:13px;line-height:1.5}
+  .dim{color:var(--dim)}
+  .dimmer{color:var(--dimmer)}
+  hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+
+  header.bar{display:flex;align-items:center;gap:12px;margin-bottom:22px;min-height:32px}
+  header.bar h1{flex:1}
+  .back{background:none;border:0;color:var(--dim);font-size:15px;padding:6px 10px 6px 0;cursor:pointer}
+
+  button{font:inherit;color:inherit}
+  .btn{
+    display:block;width:100%;text-align:left;
+    background:transparent;border:1px solid var(--line2);border-radius:10px;
+    padding:14px 16px;margin:0 0 10px;cursor:pointer;color:var(--fg);
+    transition:border-color .15s,background .15s;
+  }
+  .btn:active{background:#111114}
+  .btn .t{display:block;font-size:16px}
+  .btn .s{display:block;font-size:13px;color:var(--dim);margin-top:3px;line-height:1.45}
+  .btn.primary{border-color:var(--accent);text-align:center}
+  .btn.primary .t{color:#d9c8be}
+  .btn.ghost{border-color:var(--line);text-align:center;color:var(--dim)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;background:var(--bg2)}
+
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .seg button{
+    flex:1;min-width:56px;background:transparent;border:1px solid var(--line2);
+    border-radius:8px;padding:10px 6px;font-size:14px;color:var(--dim);cursor:pointer;text-align:center;
+  }
+  .seg button[aria-pressed="true"]{border-color:var(--accent);color:#dccec6;background:#131013}
+  .field{margin-bottom:18px}
+  .field>label{display:block;font-size:13px;color:var(--dim);margin-bottom:8px;letter-spacing:.03em}
+
+  /* Pista oscura: un control blanco brillante deslumbra a un ojo ya adaptado. */
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;background:transparent;height:28px;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line2);border-radius:2px}
+  input[type=range]::-moz-range-track{height:2px;background:var(--line2);border-radius:2px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#1a1518;border:1px solid var(--accent);margin-top:-9px}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#1a1518;border:1px solid var(--accent)}
+  input[type=range]:focus-visible{outline:1px solid var(--accent);outline-offset:4px;border-radius:4px}
+  input[type=time],input[type=number],textarea,select{
+    width:100%;background:#101013;border:1px solid var(--line2);border-radius:8px;
+    color:var(--fg);padding:12px;font:inherit;
+  }
+  textarea{min-height:190px;resize:vertical;line-height:1.6}
+  select{appearance:none}
+  input:focus,textarea:focus,select:focus{outline:1px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+
+  .note{border-left:2px solid var(--warn);padding:2px 0 2px 12px;color:var(--dim);font-size:13px;line-height:1.55;margin:0 0 16px}
+  .aviso{border:1px solid var(--warn);border-radius:10px;padding:16px;font-size:14px;line-height:1.6;color:#b6a99e;margin-bottom:18px}
+
+  ul.plain{list-style:none;padding:0;margin:0}
+  .entry{border-bottom:1px solid var(--line);padding:13px 0;cursor:pointer;display:block;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+  .entry:first-child{border-top:1px solid var(--line)}
+  .entry .m{font-size:13px;color:var(--dim);display:flex;justify-content:space-between;gap:10px}
+  .entry .c{margin-top:5px;font-size:14px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:pre-wrap}
+  .entry .c.empty{color:var(--dimmer);font-style:normal}
+
+  .stat{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);gap:12px}
+  .stat:last-child{border-bottom:0}
+  .stat .k{font-size:14px;color:var(--dim)}
+  .stat .v{font-size:15px;font-variant-numeric:tabular-nums}
+  .bigstat{font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+  /* pantallas de sesión a pantalla completa */
+  .screen{position:fixed;inset:0;z-index:40;display:none;background:#000}
+  .screen.on{display:block}
+  #field{background:#000;transition:none}
+  .taplayer{position:absolute;inset:0;z-index:2}
+  .ctrls{
+    position:absolute;left:0;right:0;bottom:0;z-index:3;
+    padding:20px 20px calc(28px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,0));
+    opacity:0;pointer-events:none;transition:opacity .4s;
+    display:flex;flex-direction:column;gap:10px;align-items:center;
+  }
+  .ctrls.on{opacity:1;pointer-events:auto}
+  .ctrls .rem{font-size:13px;color:#6b6b6b;font-variant-numeric:tabular-nums}
+  .ctrls button{
+    background:rgba(0,0,0,.5);border:1px solid #3a3a3a;color:#9a9a9a;
+    border-radius:8px;padding:12px 22px;font-size:15px;cursor:pointer;min-width:180px;
+  }
+  #breathCircle{
+    position:absolute;top:50%;left:50%;width:min(62vw,300px);aspect-ratio:1;
+    margin:0;border-radius:50%;
+    background:#2e3a40;
+    transform:translate(-50%,-50%) scale(.34);
+    will-change:transform;
+  }
+  #breathRing{
+    position:absolute;top:50%;left:50%;width:min(62vw,300px);aspect-ratio:1;
+    border-radius:50%;border:1px solid #1d2427;transform:translate(-50%,-50%);
+  }
+
+  /* aviso modal inicial */
+  #gate{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;display:none}
+  #gate.on{display:block}
+
+  /* banner chequeo de realidad */
+  #rcBanner{
+    position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:70;
+    background:#101013;border:1px solid var(--accent);border-radius:10px;padding:14px 16px;
+    display:none;box-shadow:0 10px 30px rgba(0,0,0,.6)
+  }
+  #rcBanner.on{display:block}
+
+  .tabs{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+  .tabs button{background:none;border:0;border-bottom:1px solid transparent;color:var(--dim);padding:8px 2px;margin-right:14px;font-size:14px;cursor:pointer}
+  .tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+
+  .foot{margin-top:34px;font-size:12px;color:var(--dimmer);line-height:1.6}
+  .foot a,.link{color:var(--dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
+  .hide{display:none !important}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+
+<!-- ══════════ AVISO INICIAL (bloqueante la primera vez) ══════════ -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
+  <div class="wrap">
+    <h1 id="gateT" style="margin-bottom:18px">Antes de empezar</h1>
+    <div class="aviso" id="avisoTexto"></div>
+    <button class="btn primary" id="gateOk"><span class="t">Entendido</span></button>
+    <p class="small dimmer" style="margin-top:14px">Este aviso queda accesible en todo momento desde la pantalla inicial.</p>
+  </div>
+</div>
+
+<!-- ══════════ BANNER CHEQUEO DE REALIDAD ══════════ -->
+<div id="rcBanner" role="alert">
+  <div style="font-size:15px;margin-bottom:6px">¿Estás soñando?</div>
+  <div class="small dim" style="margin-bottom:12px">Mira tus manos. Lee un texto dos veces.</div>
+  <div class="row">
+    <button class="btn ghost" id="rcDone" style="margin:0"><span class="t">Hecho</span></button>
+    <button class="btn ghost" id="rcClose" style="margin:0"><span class="t">Cerrar</span></button>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+
+<!-- ══════════ INICIO ══════════ -->
+<section id="v-home" class="view">
+  <header class="bar"><h1>Umbral</h1></header>
+  <p class="small dim" style="margin-bottom:22px">Esta herramienta no promete visiones, contacto ni fenómenos. Crea condiciones. Lo que ocurra dentro de ellas lo registras tú.</p>
+
+  <button class="btn" data-go="ganzfeld">
+    <span class="t">Ganzfeld</span>
+    <span class="s">Campo visual uniforme y ruido rosa. Privación sensorial homogénea. 10–30 min.</span>
+  </button>
+  <button class="btn" data-go="resp">
+    <span class="t">Respiración pausada</span>
+    <span class="s">Cadencia de ~6 respiraciones por minuto. Coherencia cardiorrespiratoria.</span>
+  </button>
+  <button class="btn" data-go="umbral">
+    <span class="t">Umbral hipnagógico</span>
+    <span class="s">Captura del borde del sueño, Wake Back To Bed y chequeos de realidad.</span>
+  </button>
+  <button class="btn" data-go="bitacora">
+    <span class="t">Bitácora</span>
+    <span class="s" id="homeBitacoraSub">Registro y estadísticas.</span>
+  </button>
+
+  <div class="foot">
+    <button class="link" data-go="aviso">Aviso de uso y contraindicaciones</button> ·
+    <button class="link" data-go="ajustes">Ajustes y datos</button> ·
+    <button class="link" data-go="metodo">Sobre el método</button>
+    <p style="margin-top:14px">Todo se guarda solo en este dispositivo. Sin cuentas, sin analítica, sin envío de datos.</p>
+  </div>
+</section>
+
+<!-- ══════════ AVISO (vista) ══════════ -->
+<section id="v-aviso" class="view hide">
+  <header class="bar"><button class="back" data-back>←</button><h1>Aviso de uso</h1></header>
+  <div class="aviso" id="avisoTexto2"></div>
+  <h3 style="margin-top:26px">Sobre la luz</h3>
+  <p class="small dim">Esta aplicación no incluye estimulación lumínica intermitente. La luz parpadeante entre 5 y 30 Hz puede desencadenar crisis en personas con epilepsia fotosensible, incluso sin diagnóstico previo. El brillo del campo Ganzfeld es constante y bajo por diseño.</p>
+  <h3 style="margin-top:26px">Sobre la respiración</h3>
+  <p class="small dim">No se incluye hiperventilación ni retenciones prolongadas. Son las técnicas con riesgo real: síncope, y muerte por desmayo en el agua. Están fuera del alcance de esta herramienta.</p>
+</section>
+
+<!-- ══════════ MÉTODO ══════════ -->
+<section id="v-metodo" class="view hide">
+  <header class="bar"><button class="back" data-back>←</button><h1>Sobre el método</h1></header>
+  <h3>Ganzfeld</h3>
+  <p class="small dim">Ante un campo sensorial uniforme y sin estructura, la corteza deja de tener variación que procesar y comienza a generar contenido propio en pocos minutos: formas, colores, escenas. El efecto está replicado en laboratorio y es la vía más segura y documentada al estado hipnagógico despierto. Lo que aparece es producción del sistema perceptivo en ausencia de señal, no información sobre el mundo.</p>
+  <h3 style="margin-top:24px">Respiración pausada</h3>
+  <p class="small dim">Respirar en torno a 6 ciclos por minuto produce un efecto medido sobre la variabilidad de la frecuencia cardíaca y el tono vagal. Es regulación fisiológica, no una técnica de trance.</p>
+  <h3 style="margin-top:24px">Umbral hipnagógico</h3>
+  <p class="small dim">El estado entre vigilia y sueño ocurre todos los días de forma gratuita. Dalí y Edison lo capturaban sosteniendo un objeto que caía al dormirse y los despertaba justo en el borde. Aquí el objeto es un temporizador. El protocolo Wake Back To Bed —despertar tras unas cinco horas, mantener la mente activa unos minutos y volver a dormir— es el que mejor evidencia tiene para sueños lúcidos, y los chequeos de realidad diurnos entrenan la memoria prospectiva que dispara la lucidez de noche.</p>
+  <h3 style="margin-top:24px">Por qué el registro es obligatorio</h3>
+  <p class="small dim">El contenido hipnagógico se desvanece en segundos y la memoria lo reescribe. Sin registro inmediato no hay dato, solo recuerdo de un recuerdo. Y una sesión vacía cuenta igual que una fértil: si solo se anotan los aciertos, la bitácora deja de ser una herramienta y pasa a ser un espejo complaciente.</p>
+</section>
+
+<!-- ══════════ GANZFELD SETUP ══════════ -->
+<section id="v-ganzfeld" class="view hide">
+  <header class="bar"><button class="back" data-back>←</button><h1>Ganzfeld</h1></header>
+  <p class="note">Coloca el teléfono cerca del rostro, o usa un antifaz translúcido sobre la pantalla. A oscuras y con auriculares. Durante la sesión no habrá ningún estímulo cambiante: ni cuenta atrás, ni sonidos, ni variación de brillo.</p>
+
+  <div class="field">
+    <label>Color del campo</label>
+    <div class="seg" id="gzColor">
+      <button data-v="rojo" aria-pressed="true">Rojo tenue</button>
+      <button data-v="ambar" aria-pressed="false">Ámbar</button>
+      <button data-v="blanco" aria-pressed="false">Blanco</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Brillo — <span id="gzBriVal">10%</span></label>
+    <input type="range" id="gzBri" min="2" max="45" step="1" value="10">
+    <div style="height:52px;border-radius:8px;border:1px solid var(--line);margin-top:10px" id="gzPreview"></div>
+    <small class="dimmer">Mantenlo bajo. El objetivo es un campo uniforme sin estructura, no iluminar.</small>
+  </div>
+
+  <div class="field">
+    <label>Ruido rosa — <span id="gzVolVal">30%</span></label>
+    <input type="range" id="gzVol" min="0" max="100" step="1" value="30">
+    <small class="dimmer">Volumen constante durante toda la sesión. Ajústalo a un nivel cómodo antes de empezar.</small>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="gzTest" style="margin:0"><span class="t">Probar sonido</span></button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Duración</label>
+    <div class="seg" id="gzMin">
+      <button data-v="10" aria-pressed="false">10 min</button>
+      <button data-v="20" aria-pressed="true">20 min</button>
+      <button data-v="30" aria-pressed="false">30 min</button>
+    </div>
+  </div>
+
+  <div data-slot="prestate"></div>
+  <button class="btn primary" id="gzStart"><span class="t">Comenzar</span></button>
+  <p class="small dimmer">Al terminar sonará una campana suave y pasarás directamente al registro.</p>
+</section>
+
+<!-- ══════════ RESPIRACIÓN SETUP ══════════ -->
+<section id="v-resp" class="view hide">
+  <header class="bar"><button class="back" data-back>←</button><h1>Respiración pausada</h1></header>
+  <p class="note">Si aparece mareo, hormigueo, visión borrosa o cualquier molestia, detente. No practiques en el agua ni conduciendo. Si tienes una condición cardíaca o respiratoria, consulta antes. Respira por la nariz, sin forzar: si la cadencia te cuesta, elige una más lenta o acorta las fases.</p>
+
+  <div class="field">
+    <label>Cadencia</label>
+    <div class="seg" id="rsPreset" style="flex-direction:column">
+      <button data-v="coherencia" aria-pressed="true" style="text-align:left">Coherencia · 5-5 <span class="dimmer">— 6 resp/min</span></button>
+      <button data-v="calma" aria-pressed="false" style="text-align:left">Calma profunda · 4-8 <span class="dimmer">— exhalación larga</span></button>
+      <button data-v="sueno" aria-pressed="false" style="text-align:left">Previo al sueño · 4-7-8 <span class="dimmer">— con retención breve</span></button>
+      <button data-v="custom" aria-pressed="false" style="text-align:left">Personalizada</button>
+    </div>
+  </div>
+
+  <div class="field hide" id="rsCustom">
+    <div class="row" style="gap:8px">
+      <div><label>Inhalar</label><input type="number" id="rsIn" min="2" max="10" step="1" value="5"></div>
+      <div><label>Retener</label><input type="number" id="rsHold" min="0" max="7" step="1" value="0"></div>
+      <div><label>Exhalar</label><input type="number" id="rsOut" min="2" max="12" step="1" value="5"></div>
+    </div>
+    <small class="dimmer">Segundos. La retención se limita a 7 s: no se admiten retenciones prolongadas.</small>
+  </div>
+
+  <div class="field">
+    <label>Duración</label>
+    <div class="seg" id="rsMin">
+      <button data-v="5" aria-pressed="false">5 min</button>
+      <button data-v="10" aria-pressed="true">10 min</button>
+      <button data-v="15" aria-pressed="false">15 min</button>
+      <button data-v="20" aria-pressed="false">20 min</button>
+    </div>
+  </div>
+
+  <div data-slot="prestate"></div>
+  <button class="btn primary" id="rsStart"><span class="t">Comenzar</span></button>
+  <p class="small dimmer">El círculo se expande al inhalar y se contrae al exhalar. Sin texto ni voz. Toca la pantalla para ver los controles.</p>
+</section>
+
+<!-- ══════════ UMBRAL ══════════ -->
+<section id="v-umbral" class="view hide">
+  <header class="bar"><button class="back" data-back>←</button><h1>Umbral hipnagógico</h1></header>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="cap">Captura</button>
+    <button role="tab" aria-selected="false" data-tab="wbtb">WBTB</button>
+    <button role="tab" aria-selected="false" data-tab="rc">Chequeos</button>
+  </div>
+
+  <div id="t-cap">
+    <p class="note">Recuéstate con el teléfono a mano y déjate hundir hacia el sueño. La alarma —muy suave— sonará antes de que lo pierdas del todo, atrapando las imágenes del borde. Es el método del objeto en la mano de Dalí y Edison, digitalizado.</p>
+    <div class="field">
+      <label>Temporizador — <span id="cpMinVal">15 min</span></label>
+      <input type="range" id="cpMin" min="5" max="20" step="1" value="15">
+    </div>
+    <div class="field">
+      <label>Volumen de la alarma — <span id="cpVolVal">25%</span></label>
+      <input type="range" id="cpVol" min="5" max="100" step="1" value="25">
+      <button class="btn ghost" id="cpTest" style="margin-top:10px"><span class="t">Probar alarma</span></button>
+    </div>
+    <div class="field">
+      <label>Pantalla</label>
+      <div class="seg" id="cpScreen">
+        <button data-v="negra" aria-pressed="true">Negra</button>
+        <button data-v="campo" aria-pressed="false">Campo tenue</button>
+      </div>
+      <small class="dimmer">«Campo tenue» usa el mismo color plano del Ganzfeld al mínimo, para hacerlo con los ojos entreabiertos.</small>
+    </div>
+    <div data-slot="prestate"></div>
+    <button class="btn primary" id="cpStart"><span class="t">Comenzar</span></button>
+  </div>
+
+  <div id="t-wbtb" class="hide">
+    <p class="note">Protocolo Wake Back To Bed: despertar tras unas cinco horas de sueño, mantener la mente despierta unos minutos y volver a dormir. Es el protocolo con mejor evidencia para sueños lúcidos.</p>
+    <div class="card">
+      <div class="small dim">Una página web no puede despertarte con fiabilidad: si el navegador se cierra, se suspende o el dispositivo se apaga, la alarma no sonará. <strong style="color:var(--fg);font-weight:500">Programa también la alarma de tu teléfono</strong> y usa esta pantalla como guía del protocolo.</div>
+    </div>
+    <div class="field">
+      <label>Despertar dentro de — <span id="wbHVal">5 h 0 min</span></label>
+      <input type="range" id="wbH" min="180" max="480" step="15" value="300">
+    </div>
+    <div class="field">
+      <label>o a una hora concreta</label>
+      <input type="time" id="wbTime">
+      <small class="dimmer">Si fijas una hora, se usa esa en lugar del intervalo.</small>
+    </div>
+    <div class="field">
+      <label>Volumen de la alarma — <span id="wbVolVal">50%</span></label>
+      <input type="range" id="wbVol" min="10" max="100" step="1" value="50">
+      <button class="btn ghost" id="wbTest" style="margin-top:10px"><span class="t">Probar alarma</span></button>
+    </div>
+    <button class="btn primary" id="wbStart"><span class="t">Programar</span></button>
+    <p class="small dimmer">Deja esta pestaña abierta y el dispositivo enchufado. La pantalla se mantendrá apagada.</p>
+  </div>
+
+  <div id="t-rc" class="hide">
+    <p class="note">La memoria prospectiva entrenada de día es lo que dispara la lucidez de noche. Un chequeo consiste en preguntarte en serio si estás soñando y comprobarlo: mira tus manos, lee un texto dos veces —en sueños el texto cambia.</p>
+    <div class="field">
+      <label>Intervalo medio entre avisos — <span id="rcEvVal">90 min</span></label>
+      <input type="range" id="rcEv" min="30" max="240" step="15" value="90">
+      <small class="dimmer">El momento exacto se elige al azar dentro de cada intervalo: un aviso predecible deja de comprobar nada.</small>
+    </div>
+    <div class="row">
+      <div class="field"><label>Desde</label><input type="time" id="rcFrom" value="09:00"></div>
+      <div class="field"><label>Hasta</label><input type="time" id="rcTo" value="22:00"></div>
+    </div>
+    <button class="btn" id="rcToggle"><span class="t" id="rcToggleT">Activar chequeos</span><span class="s" id="rcState">Inactivos.</span></button>
+    <button class="btn ghost" id="rcPerm"><span class="t">Permitir notificaciones</span></button>
+    <p class="small dimmer">Sin permiso de notificaciones el aviso aparece igual, pero solo mientras esta pestaña esté abierta. Ninguna versión funciona con el navegador cerrado: es una limitación de la web, no un ajuste.</p>
+    <div class="card" style="margin-top:18px"><div class="stat"><span class="k">Chequeos marcados como hechos</span><span class="v" id="rcCount">0</span></div></div>
+  </div>
+</section>
+
+<!-- ══════════ REGISTRO (obligatorio) ══════════ -->
+<section id="v-log" class="view hide">
+  <header class="bar"><h1>Registro</h1></header>
+  <div class="card">
+    <div class="stat"><span class="k">Módulo</span><span class="v" id="lgMod">—</span></div>
+    <div class="stat"><span class="k">Fecha y hora</span><span class="v" id="lgWhen">—</span></div>
+    <div class="stat"><span class="k">Duración</span><span class="v" id="lgDur">—</span></div>
+    <div class="stat"><span class="k">Configuración</span><span class="v" id="lgCfg" style="text-align:right;font-size:13px;color:var(--dim)">—</span></div>
+  </div>
+
+  <div data-slot="prestate" style="margin-top:22px"></div>
+
+  <h3>Contenido</h3>
+  <textarea id="lgContent" aria-label="Contenido percibido"></textarea>
+  <p class="small dimmer" style="margin-top:8px">Escribe lo percibido tal como lo recuerdes, sin ordenarlo. Si no hubo nada, usa el botón de abajo.</p>
+
+  <button class="btn primary" id="lgSave" style="margin-top:18px"><span class="t">Guardar</span></button>
+  <button class="btn ghost" id="lgNothing"><span class="t">Nada</span></button>
+  <p class="small dimmer">Registrar la sesión vacía es tan importante como la fértil. La sesión no se cierra hasta que quede registrada.</p>
+</section>
+
+<!-- ══════════ BITÁCORA ══════════ -->
+<section id="v-bitacora" class="view hide">
+  <header class="bar"><button class="back" data-back>←</button><h1>Bitácora</h1></header>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab2="reg">Sesiones</button>
+    <button role="tab" aria-selected="false" data-tab2="est">Estadísticas</button>
+  </div>
+  <div id="t-reg">
+    <div id="bList"></div>
+  </div>
+  <div id="t-est" class="hide">
+    <div id="bStats"></div>
+  </div>
+</section>
+
+<!-- ══════════ DETALLE ══════════ -->
+<section id="v-detalle" class="view hide">
+  <header class="bar"><button class="back" data-back>←</button><h1>Sesión</h1></header>
+  <div id="dtBody"></div>
+</section>
+
+<!-- ══════════ AJUSTES ══════════ -->
+<section id="v-ajustes" class="view hide">
+  <header class="bar"><button class="back" data-back>←</button><h1>Ajustes y datos</h1></header>
+  <h3>Exportar</h3>
+  <button class="btn" id="exMd"><span class="t">Exportar a Markdown</span><span class="s">Bitácora completa en texto legible.</span></button>
+  <button class="btn" id="exJson"><span class="t">Exportar a JSON</span><span class="s">Copia íntegra de los datos, reimportable.</span></button>
+  <h3 style="margin-top:26px">Importar</h3>
+  <button class="btn" id="imBtn"><span class="t">Importar JSON</span><span class="s">Añade las sesiones de un archivo exportado. No borra las existentes.</span></button>
+  <input type="file" id="imFile" accept="application/json,.json" class="sr">
+  <h3 style="margin-top:26px">Datos</h3>
+  <div class="card"><div class="stat"><span class="k">Sesiones almacenadas</span><span class="v" id="stCount">0</span></div>
+  <div class="stat"><span class="k">Almacenamiento</span><span class="v" style="font-size:13px;color:var(--dim)">Solo este dispositivo</span></div></div>
+  <button class="btn ghost" id="wipe"><span class="t">Borrar todos los datos</span></button>
+  <p class="small dimmer">No hay copia en ningún servidor. Si borras los datos o desinstalas el navegador, se pierden. Exporta con regularidad.</p>
+  <div class="foot"><p>Umbral · sitio estático, sin backend, sin analítica, sin telemetría, sin cuentas. Funciona sin conexión.</p></div>
+</section>
+
+</div><!-- /wrap -->
+
+<!-- ══════════ PANTALLAS DE SESIÓN ══════════ -->
+<div class="screen" id="field">
+  <div class="taplayer" id="fieldTap"></div>
+  <div class="ctrls" id="fieldCtrls">
+    <div class="rem" id="fieldRem"></div>
+    <button id="fieldStop">Terminar sesión</button>
+  </div>
+</div>
+
+<div class="screen" id="breath">
+  <div id="breathRing"></div>
+  <div id="breathCircle"></div>
+  <div class="taplayer" id="breathTap"></div>
+  <div class="ctrls" id="breathCtrls">
+    <div class="rem" id="breathRem"></div>
+    <button id="breathStop">Terminar sesión</button>
+  </div>
+</div>
+
+<div class="screen" id="wbtb">
+  <div class="taplayer" id="wbTap"></div>
+  <div class="ctrls on" id="wbCtrls" style="justify-content:center;height:100%;background:none">
+    <div class="rem" id="wbRem" style="font-size:15px"></div>
+    <button id="wbCancel">Cancelar</button>
+  </div>
+  <div id="wbAwake" class="hide" style="position:absolute;inset:0;z-index:5;overflow:auto;background:#000">
+    <div class="wrap">
+      <h1 style="margin-bottom:16px">Mantén la mente despierta</h1>
+      <p class="small dim">Quédate despierto entre 15 y 20 minutos antes de volver a dormir. Lee esto un par de veces, con atención, sin prisa.</p>
+      <div class="card" style="margin-top:16px">
+        <p style="margin:0;line-height:1.7">Al volver a dormirme, voy a reconocer que estoy soñando.</p>
+      </div>
+      <p class="small dim">Repítelo con intención real, no como fórmula. Recuerda un sueño reciente y localiza en él el punto donde deberías haberte dado cuenta. Esa es la señal que vas a buscar.</p>
+      <p class="small dim">Después vuelve a la cama en la misma posición de siempre y déjate dormir sin forzar nada.</p>
+      <button class="btn primary" id="wbToLog" style="margin-top:22px"><span class="t">Registrar y volver a dormir</span></button>
+      <button class="btn ghost" id="wbToCapture"><span class="t">Encadenar una captura hipnagógica</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ═══════════════════════ Persistencia ═══════════════════════ */
+const KEY = "umbral.v1";
+const DEFAULTS = {
+  avisoAceptado:false,
+  sessions:[],
+  rc:{on:false,every:90,from:"09:00",to:"22:00",count:0},
+  prefs:{
+    gzColor:"rojo", gzBri:10, gzVol:30, gzMin:20,
+    rsPreset:"coherencia", rsMin:10, rsIn:5, rsHold:0, rsOut:5,
+    cpMin:15, cpVol:25, cpScreen:"negra",
+    wbH:300, wbTime:"", wbVol:50
+  }
+};
+let S = load();
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return structuredClone(DEFAULTS);
+    const p = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULTS), ...p,
+      rc:{...DEFAULTS.rc, ...(p.rc||{})},
+      prefs:{...DEFAULTS.prefs, ...(p.prefs||{})},
+      sessions: Array.isArray(p.sessions)? p.sessions : []
+    };
+  }catch(e){ return structuredClone(DEFAULTS); }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ console.warn("No se pudo guardar", e); }
+}
+
+/* ═══════════════════════ Utilidades ═══════════════════════ */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const pad = n => String(n).padStart(2,"0");
+
+const MOD_NAME = {ganzfeld:"Ganzfeld", respiracion:"Respiración pausada", captura:"Captura hipnagógica", wbtb:"Wake Back To Bed"};
+
+function fmtDur(sec){
+  sec = Math.max(0, Math.round(sec));
+  const m = Math.floor(sec/60), s = sec%60;
+  return m ? `${m} min ${pad(s)} s` : `${s} s`;
+}
+function fmtClock(sec){
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+function fmtDate(iso){
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function pct(a,b){ return b ? Math.round(a*1000/b)/10 : 0; }
+function esc(t){ const d=document.createElement("div"); d.textContent = t==null?"":String(t); return d.innerHTML; }
+
+const FIELD_BASE = {rojo:[255,32,0], ambar:[255,126,0], blanco:[255,252,246]};
+function fieldColor(name, briPct){
+  const b = FIELD_BASE[name] || FIELD_BASE.rojo, k = briPct/100;
+  return `rgb(${Math.round(b[0]*k)},${Math.round(b[1]*k)},${Math.round(b[2]*k)})`;
+}
+
+/* ═══════════════════════ Audio ═══════════════════════ */
+let AC = null;
+function ac(){
+  if(!AC){ const C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); }
+  if(AC && AC.state === "suspended") AC.resume();
+  return AC;
+}
+let pinkBuf = null;
+function pinkNoiseBuffer(ctx){
+  if(pinkBuf && pinkBuf.sampleRate === ctx.sampleRate) return pinkBuf;
+  const secs = 20, sr = ctx.sampleRate, len = Math.floor(sr*secs);
+  const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(let i=0;i<len;i++){
+    const w = Math.random()*2-1;
+    b0 = 0.99886*b0 + w*0.0555179;
+    b1 = 0.99332*b1 + w*0.0750759;
+    b2 = 0.96900*b2 + w*0.1538520;
+    b3 = 0.86650*b3 + w*0.3104856;
+    b4 = 0.55000*b4 + w*0.5329522;
+    b5 = -0.7616*b5 - w*0.0168980;
+    d[i] = (b0+b1+b2+b3+b4+b5+b6 + w*0.5362)*0.11;
+    b6 = w*0.115926;
+  }
+  // El bucle no debe introducir ningún evento audible: un click periódico sería
+  // estímulo cambiante. Se reproduce [0, len-fade) y se funde la cola sobrante
+  // sobre el principio, de modo que la costura quede continua por ambos lados.
+  const fade = Math.floor(sr*0.6);
+  for(let i=0;i<fade;i++){
+    const t = i/fade;
+    d[i] = d[len-fade+i]*(1-t) + d[i]*t;
+  }
+  buf._loopEnd = (len-fade)/sr;
+  pinkBuf = buf;
+  return buf;
+}
+let noiseNode = null, noiseGain = null;
+function startNoise(vol, fadeIn=3){
+  const ctx = ac(); if(!ctx || vol<=0) return;
+  stopNoise(0);
+  const buf = pinkNoiseBuffer(ctx);
+  noiseNode = ctx.createBufferSource();
+  noiseNode.buffer = buf;
+  noiseNode.loop = true;
+  noiseNode.loopStart = 0;
+  noiseNode.loopEnd = buf._loopEnd;
+  noiseGain = ctx.createGain();
+  const target = Math.pow(vol/100, 2) * 0.9;
+  noiseGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  noiseGain.gain.exponentialRampToValueAtTime(Math.max(0.0002,target), ctx.currentTime + fadeIn);
+  noiseNode.connect(noiseGain).connect(ctx.destination);
+  noiseNode.start();
+}
+function stopNoise(fade=2){
+  if(!noiseNode) return;
+  const ctx = AC, n = noiseNode, g = noiseGain;
+  noiseNode = null; noiseGain = null;
+  try{
+    if(ctx && g && fade>0){
+      g.gain.cancelScheduledValues(ctx.currentTime);
+      g.gain.setValueAtTime(Math.max(0.0001,g.gain.value), ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + fade);
+      n.stop(ctx.currentTime + fade + 0.1);
+    } else { n.stop(); }
+  }catch(e){}
+}
+function bell(vol=0.25, when=0){
+  const ctx = ac(); if(!ctx) return;
+  const t0 = ctx.currentTime + when;
+  [[396,1],[594,0.5],[792,0.22]].forEach(([f,a])=>{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type="sine"; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol*a*0.5), t0+0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+3.2);
+    o.connect(g).connect(ctx.destination);
+    o.start(t0); o.stop(t0+3.4);
+  });
+}
+let alarmTimer = null;
+function alarm(vol, repeats=40){
+  stopAlarm();
+  let i = 0;
+  const ring = () => { bell(vol); if(++i >= repeats) stopAlarm(); };
+  ring();
+  alarmTimer = setInterval(ring, 3800);
+}
+function stopAlarm(){ if(alarmTimer){ clearInterval(alarmTimer); alarmTimer = null; } }
+
+/* ═══════════════════════ Wake Lock ═══════════════════════ */
+let wl = null, wlWanted = false;
+async function keepAwake(on){
+  wlWanted = on;
+  if(!("wakeLock" in navigator)) return;
+  try{
+    if(on){ if(!wl) wl = await navigator.wakeLock.request("screen"); }
+    else if(wl){ const w = wl; wl = null; await w.release(); }
+  }catch(e){ /* el navegador puede rechazarlo; no es crítico */ }
+}
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible"){
+    if(wlWanted){ wl = null; keepAwake(true); }
+    if(AC && AC.state === "suspended" && (noiseNode || alarmTimer)) AC.resume();
+  }
+});
+
+/* ═══════════════════════ Navegación ═══════════════════════ */
+const VIEWS = ["home","aviso","metodo","ganzfeld","resp","umbral","log","bitacora","detalle","ajustes"];
+let stack = ["home"];
+let lockedToLog = false;
+
+function show(v, pushIt=true){
+  if(lockedToLog && v !== "log") return;
+  VIEWS.forEach(n => $("#v-"+n).classList.toggle("hide", n !== v));
+  if(pushIt){ if(stack[stack.length-1] !== v) stack.push(v); }
+  window.scrollTo(0,0);
+  if(v === "bitacora"){ renderList(); renderStats(); }
+  if(v === "ajustes"){ $("#stCount").textContent = S.sessions.length; }
+  if(v === "home"){ updateHomeSub(); }
+}
+function back(){
+  if(lockedToLog) return;
+  stack.pop();
+  show(stack[stack.length-1] || "home", false);
+  if(!stack.length) stack = ["home"];
+}
+$$("[data-back]").forEach(b => b.addEventListener("click", back));
+$$("[data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
+
+/* pestañas */
+$$(".tabs [data-tab]").forEach(b => b.addEventListener("click", () => {
+  $$(".tabs [data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  ["cap","wbtb","rc"].forEach(t => $("#t-"+t).classList.toggle("hide", t !== b.dataset.tab));
+}));
+$$(".tabs [data-tab2]").forEach(b => b.addEventListener("click", () => {
+  $$(".tabs [data-tab2]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  ["reg","est"].forEach(t => $("#t-"+t).classList.toggle("hide", t !== b.dataset.tab2));
+}));
+
+/* segmentados */
+function seg(id, onPick){
+  const root = $("#"+id);
+  root.addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+    $$("button", root).forEach(x => x.setAttribute("aria-pressed", String(x===b)));
+    onPick(b.dataset.v);
+  });
+  return v => $$("button", root).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === String(v))));
+}
+
+/* ═══════════════════════ Estado previo (nodo reutilizable) ═══════════════════════ */
+const PRE_KEYS = [["agitacion","Agitación"],["claridad","Claridad"],["cansancio","Cansancio"]];
+let preState = {agitacion:3, claridad:3, cansancio:3};
+const preNode = document.createElement("div");
+preNode.innerHTML =
+  `<h3 style="margin-top:4px">Estado previo</h3>` +
+  PRE_KEYS.map(([k,label]) =>
+    `<div class="field" style="margin-bottom:12px"><label>${label}</label><div class="seg" data-pre="${k}">` +
+    [1,2,3,4,5].map(n=>`<button data-n="${n}">${n}</button>`).join("") +
+    `</div></div>`).join("") +
+  `<p class="small dimmer" style="margin:-4px 0 20px">1 = mínimo · 5 = máximo.</p>`;
+preNode.addEventListener("click", e => {
+  const b = e.target.closest("button[data-n]"); if(!b) return;
+  const k = b.parentElement.dataset.pre;
+  preState[k] = Number(b.dataset.n);
+  paintPre();
+});
+function paintPre(){
+  $$("[data-pre]", preNode).forEach(row => {
+    const k = row.dataset.pre;
+    $$("button", row).forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === preState[k])));
+  });
+}
+function mountPre(viewId, reset){
+  if(reset) preState = {agitacion:3, claridad:3, cansancio:3};
+  $(`#${viewId} [data-slot="prestate"]`).appendChild(preNode);
+  paintPre();
+}
+
+/* ═══════════════════════ Sesión en curso ═══════════════════════ */
+let current = null;   // {module, cfg, startedAt}
+let tick = null;
+
+function beginSession(module, cfg){
+  current = {module, cfg, startedAt: Date.now(), pre:{...preState}};
+}
+function endSession(){
+  if(!current) return;
+  clearInterval(tick); tick = null;
+  stopNoise(1.5);
+  keepAwake(false);
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  const dur = (Date.now() - current.startedAt)/1000;
+  openLog({...current, durationSec: dur});
+  current = null;
+}
+async function goFullscreen(){
+  try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:"hide"}); }catch(e){}
+}
+
+/* controles que aparecen al tocar */
+function tapControls(tapEl, ctrlEl){
+  let t = null;
+  tapEl.addEventListener("click", () => {
+    ctrlEl.classList.add("on");
+    clearTimeout(t);
+    t = setTimeout(() => ctrlEl.classList.remove("on"), 4500);
+  });
+}
+
+/* ═══════════════════════ MÓDULO 1 · Ganzfeld ═══════════════════════ */
+const P = S.prefs;
+const setGzColor = seg("gzColor", v => { P.gzColor = v; save(); paintGz(); });
+const setGzMin   = seg("gzMin",   v => { P.gzMin = Number(v); save(); });
+$("#gzBri").addEventListener("input", e => { P.gzBri = Number(e.target.value); paintGz(); save(); });
+$("#gzVol").addEventListener("input", e => {
+  P.gzVol = Number(e.target.value); $("#gzVolVal").textContent = P.gzVol + "%";
+  if(noiseGain && AC) noiseGain.gain.setTargetAtTime(Math.pow(P.gzVol/100,2)*0.9, AC.currentTime, 0.1);
+  save();
+});
+function paintGz(){
+  $("#gzBriVal").textContent = P.gzBri + "%";
+  $("#gzVolVal").textContent = P.gzVol + "%";
+  $("#gzPreview").style.background = fieldColor(P.gzColor, P.gzBri);
+}
+$("#gzTest").addEventListener("click", () => {
+  if(noiseNode){ stopNoise(0.4); $("#gzTest").querySelector(".t").textContent = "Probar sonido"; }
+  else { startNoise(P.gzVol, 1); $("#gzTest").querySelector(".t").textContent = "Detener prueba"; }
+});
+$("#gzStart").addEventListener("click", async () => {
+  $("#gzTest").querySelector(".t").textContent = "Probar sonido";
+  stopNoise(0);
+  const secs = P.gzMin*60;
+  beginSession("ganzfeld", {color:P.gzColor, brillo:P.gzBri, ruido:P.gzVol, minutos:P.gzMin});
+  await goFullscreen();
+  keepAwake(true);
+  const el = $("#field");
+  el.classList.add("on");
+  el.style.background = "#000";
+  el.style.transition = "background 4s linear";   // encendido gradual, no un salto
+  requestAnimationFrame(() => { el.style.background = fieldColor(P.gzColor, P.gzBri); });
+  startNoise(P.gzVol, 4);
+  runFieldTimer(secs, () => finishField(true));
+});
+function runFieldTimer(secs, done){
+  const t0 = Date.now();
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const left = secs - (Date.now()-t0)/1000;
+    $("#fieldRem").textContent = "Quedan " + fmtClock(left);
+    if(left <= 0) done();
+  }, 500);
+  $("#fieldRem").textContent = "Quedan " + fmtClock(secs);
+}
+function finishField(ring){
+  clearInterval(tick); tick = null;
+  const el = $("#field");
+  el.style.transition = "background 2s linear";
+  el.style.background = "#000";
+  $("#fieldCtrls").classList.remove("on");
+  if(ring) bell(0.22);
+  setTimeout(() => { el.classList.remove("on"); endSession(); }, ring ? 2200 : 400);
+}
+tapControls($("#fieldTap"), $("#fieldCtrls"));
+$("#fieldTap").addEventListener("click", () => { if(captureRinging) endCaptureAlarm(); });
+$("#fieldStop").addEventListener("click", () => { captureRinging ? endCaptureAlarm() : finishField(false); });
+
+/* ═══════════════════════ MÓDULO 2 · Respiración ═══════════════════════ */
+const PRESETS = {
+  coherencia:{in:5, hold:0, out:5, holdOut:0, label:"Coherencia 5-5"},
+  calma:     {in:4, hold:0, out:8, holdOut:0, label:"Calma profunda 4-8"},
+  sueno:     {in:4, hold:7, out:8, holdOut:0, label:"Previo al sueño 4-7-8"}
+};
+const setRsPreset = seg("rsPreset", v => {
+  P.rsPreset = v; save();
+  $("#rsCustom").classList.toggle("hide", v !== "custom");
+});
+const setRsMin = seg("rsMin", v => { P.rsMin = Number(v); save(); });
+["rsIn","rsHold","rsOut"].forEach(id => $("#"+id).addEventListener("change", e => {
+  let n = Number(e.target.value)||0;
+  const min = Number(e.target.min), max = Number(e.target.max);
+  n = Math.min(max, Math.max(min, n));
+  e.target.value = n; P[id] = n; save();
+}));
+function currentPattern(){
+  if(P.rsPreset === "custom") return {in:P.rsIn, hold:P.rsHold, out:P.rsOut, holdOut:0, label:`Personalizada ${P.rsIn}-${P.rsHold}-${P.rsOut}`};
+  return PRESETS[P.rsPreset] || PRESETS.coherencia;
+}
+let breathRAF = null;
+$("#rsStart").addEventListener("click", async () => {
+  const pat = currentPattern(), secs = P.rsMin*60;
+  beginSession("respiracion", {patron:pat.label, inhalar:pat.in, retener:pat.hold, exhalar:pat.out, minutos:P.rsMin});
+  await goFullscreen();
+  keepAwake(true);
+  $("#breath").classList.add("on");
+  const circle = $("#breathCircle");
+  const cycle = pat.in + pat.hold + pat.out + pat.holdOut;
+  const t0 = performance.now(), start = Date.now();
+  const MIN = 0.34, MAX = 1.0;
+  const ease = x => 0.5 - 0.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)));
+  (function frame(now){
+    const t = (now - t0)/1000;
+    let p = t % cycle, scale;
+    if(p < pat.in)                          scale = MIN + (MAX-MIN)*ease(p/pat.in);
+    else if(p < pat.in + pat.hold)          scale = MAX;
+    else if(p < pat.in + pat.hold + pat.out) scale = MAX - (MAX-MIN)*ease((p - pat.in - pat.hold)/pat.out);
+    else                                     scale = MIN;
+    circle.style.transform = `translate(-50%,-50%) scale(${scale.toFixed(4)})`;
+    const left = secs - (Date.now()-start)/1000;
+    $("#breathRem").textContent = "Quedan " + fmtClock(left);
+    if(left <= 0){ finishBreath(true); return; }
+    breathRAF = requestAnimationFrame(frame);
+  })(t0);
+});
+function finishBreath(ring){
+  cancelAnimationFrame(breathRAF); breathRAF = null;
+  $("#breathCtrls").classList.remove("on");
+  if(ring) bell(0.22);
+  setTimeout(() => { $("#breath").classList.remove("on"); endSession(); }, ring ? 1800 : 200);
+}
+tapControls($("#breathTap"), $("#breathCtrls"));
+$("#breathStop").addEventListener("click", () => finishBreath(false));
+
+/* ═══════════════════════ MÓDULO 3a · Captura hipnagógica ═══════════════════════ */
+$("#cpMin").addEventListener("input", e => { P.cpMin = Number(e.target.value); $("#cpMinVal").textContent = P.cpMin + " min"; save(); });
+$("#cpVol").addEventListener("input", e => { P.cpVol = Number(e.target.value); $("#cpVolVal").textContent = P.cpVol + "%"; save(); });
+$("#cpTest").addEventListener("click", () => bell(P.cpVol/100*0.5));
+const setCpScreen = seg("cpScreen", v => { P.cpScreen = v; save(); });
+$("#cpStart").addEventListener("click", () => startCapture());
+
+async function startCapture(){
+  const secs = P.cpMin*60;
+  beginSession("captura", {minutos:P.cpMin, pantalla:P.cpScreen, alarma:P.cpVol});
+  await goFullscreen();
+  keepAwake(true);
+  const el = $("#field");
+  el.classList.add("on");
+  el.style.transition = "background 4s linear";
+  el.style.background = "#000";
+  if(P.cpScreen === "campo"){
+    requestAnimationFrame(() => { el.style.background = fieldColor(P.gzColor, Math.min(P.gzBri,6)); });
+  }
+  runFieldTimer(secs, () => {
+    clearInterval(tick); tick = null;
+    const el2 = $("#field");
+    el2.style.transition = "background 1.5s linear";
+    el2.style.background = "#000";
+    // La alarma sigue sonando hasta que la detengas: si te has dormido del todo,
+    // dos campanas no bastan. Un toque en cualquier parte pasa al registro.
+    alarm(P.cpVol/100*0.5, 30);
+    captureRinging = true;
+    $("#fieldCtrls").classList.add("on");
+    $("#fieldRem").textContent = "Toca para registrar";
+    clearTimeout(captureTimeout);
+    captureTimeout = setTimeout(endCaptureAlarm, 120000);
+  });
+}
+let captureRinging = false, captureTimeout = null;
+function endCaptureAlarm(){
+  if(!captureRinging) return;
+  captureRinging = false;
+  clearTimeout(captureTimeout);
+  stopAlarm();
+  $("#fieldCtrls").classList.remove("on");
+  $("#field").classList.remove("on");
+  endSession();
+}
+
+/* ═══════════════════════ MÓDULO 3b · WBTB ═══════════════════════ */
+$("#wbH").addEventListener("input", e => {
+  P.wbH = Number(e.target.value);
+  $("#wbHVal").textContent = `${Math.floor(P.wbH/60)} h ${pad(P.wbH%60)} min`;
+  save();
+});
+$("#wbTime").addEventListener("change", e => { P.wbTime = e.target.value; save(); });
+$("#wbVol").addEventListener("input", e => { P.wbVol = Number(e.target.value); $("#wbVolVal").textContent = P.wbVol + "%"; save(); });
+$("#wbTest").addEventListener("click", () => bell(P.wbVol/100*0.6));
+
+let wbTarget = null, wbTick = null;
+$("#wbStart").addEventListener("click", async () => {
+  ac(); // desbloquear el audio con el gesto del usuario
+  let target;
+  if(P.wbTime){
+    const [h,m] = P.wbTime.split(":").map(Number);
+    const d = new Date(); d.setHours(h, m, 0, 0);
+    if(d.getTime() <= Date.now()) d.setDate(d.getDate()+1);
+    target = d.getTime();
+  } else {
+    target = Date.now() + P.wbH*60000;
+  }
+  wbTarget = target;
+  beginSession("wbtb", {objetivo:new Date(target).toISOString(), modo:P.wbTime ? "hora fija" : "intervalo"});
+  $("#wbtb").classList.add("on");
+  $("#wbAwake").classList.add("hide");
+  $("#wbCtrls").classList.remove("hide");
+  clearInterval(wbTick);
+  wbTick = setInterval(() => {
+    const left = (wbTarget - Date.now())/1000;
+    $("#wbRem").textContent = `Alarma en ${fmtClock(left)}  ·  ${pad(new Date(wbTarget).getHours())}:${pad(new Date(wbTarget).getMinutes())}`;
+    if(left <= 0) wbFire();
+  }, 1000);
+  $("#wbRem").textContent = `Alarma en ${fmtClock((target-Date.now())/1000)}`;
+});
+function wbFire(){
+  clearInterval(wbTick); wbTick = null;
+  alarm(P.wbVol/100*0.6, 60);
+  keepAwake(true);
+  notify("Wake Back To Bed", "Es la hora. Mantente despierto unos minutos.");
+  $("#wbCtrls").classList.add("hide");
+  $("#wbAwake").classList.remove("hide");
+}
+$("#wbCancel").addEventListener("click", () => {
+  clearInterval(wbTick); wbTick = null; stopAlarm();
+  $("#wbtb").classList.remove("on");
+  keepAwake(false);
+  current = null;   // cancelada antes de empezar: no hay nada que registrar
+});
+$("#wbTap").addEventListener("click", stopAlarm);
+$("#wbAwake").addEventListener("click", stopAlarm);
+$("#wbCtrls").addEventListener("click", e => { if(e.target.id !== "wbCancel") stopAlarm(); });
+$("#wbToLog").addEventListener("click", () => {
+  stopAlarm(); keepAwake(false);
+  $("#wbtb").classList.remove("on");
+  endSession();
+});
+$("#wbToCapture").addEventListener("click", () => {
+  stopAlarm();
+  $("#wbtb").classList.remove("on");
+  if(current){
+    const dur = (Date.now() - current.startedAt)/1000;
+    saveSession({...current, durationSec:dur}, "", true, {silent:true});
+    current = null;
+  }
+  preState = {agitacion:3, claridad:3, cansancio:3};
+  startCapture();
+});
+
+/* ═══════════════════════ MÓDULO 3c · Chequeos de realidad ═══════════════════════ */
+const RC = S.rc;
+$("#rcEv").value = RC.every; $("#rcEvVal").textContent = RC.every + " min";
+$("#rcFrom").value = RC.from; $("#rcTo").value = RC.to;
+$("#rcCount").textContent = RC.count;
+$("#rcEv").addEventListener("input", e => { RC.every = Number(e.target.value); $("#rcEvVal").textContent = RC.every + " min"; save(); if(RC.on) scheduleRC(); });
+$("#rcFrom").addEventListener("change", e => { RC.from = e.target.value; save(); if(RC.on) scheduleRC(); });
+$("#rcTo").addEventListener("change", e => { RC.to = e.target.value; save(); if(RC.on) scheduleRC(); });
+$("#rcToggle").addEventListener("click", () => { RC.on = !RC.on; save(); paintRC(); if(RC.on) scheduleRC(); else clearTimeout(rcTimer); });
+$("#rcPerm").addEventListener("click", async () => {
+  if(!("Notification" in window)){ $("#rcPerm").querySelector(".t").textContent = "Notificaciones no disponibles"; return; }
+  const p = await Notification.requestPermission();
+  paintRC(p);
+});
+function paintRC(perm){
+  $("#rcToggleT").textContent = RC.on ? "Desactivar chequeos" : "Activar chequeos";
+  const p = perm || (("Notification" in window) ? Notification.permission : "unsupported");
+  const modo = p === "granted" ? "notificación del sistema" : "aviso en pantalla";
+  $("#rcState").textContent = RC.on
+    ? `Activos entre ${RC.from} y ${RC.to}, cada ~${RC.every} min · ${modo}. Solo mientras esta pestaña siga abierta.`
+    : "Inactivos.";
+  $("#rcPerm").classList.toggle("hide", p === "granted" || p === "denied" || p === "unsupported");
+  $("#rcCount").textContent = RC.count;
+}
+function notify(title, body){
+  try{
+    if(("Notification" in window) && Notification.permission === "granted"){
+      new Notification(title, {body, icon:"./icon.svg", tag:"umbral"});
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+let rcTimer = null;
+function inWindow(d){
+  const [h1,m1] = RC.from.split(":").map(Number), [h2,m2] = RC.to.split(":").map(Number);
+  const mins = d.getHours()*60 + d.getMinutes(), a = h1*60+m1, b = h2*60+m2;
+  return a <= b ? (mins >= a && mins <= b) : (mins >= a || mins <= b);
+}
+function scheduleRC(){
+  clearTimeout(rcTimer);
+  if(!RC.on) return;
+  // aleatorio entre el 50% y el 150% del intervalo: un aviso predecible no comprueba nada
+  const delay = RC.every*60000*(0.5 + Math.random());
+  rcTimer = setTimeout(() => {
+    if(RC.on && inWindow(new Date())) fireRC();
+    scheduleRC();
+  }, delay);
+}
+function fireRC(){
+  if(!notify("¿Estás soñando?", "Mira tus manos. Lee un texto dos veces.")){
+    $("#rcBanner").classList.add("on");
+    setTimeout(() => $("#rcBanner").classList.remove("on"), 60000);
+  }
+}
+$("#rcDone").addEventListener("click", () => { RC.count++; save(); paintRC(); $("#rcBanner").classList.remove("on"); });
+$("#rcClose").addEventListener("click", () => $("#rcBanner").classList.remove("on"));
+
+/* ═══════════════════════ MÓDULO 4 · Registro ═══════════════════════ */
+let pending = null;
+function openLog(sess){
+  pending = sess;
+  lockedToLog = true;
+  preState = {...sess.pre};
+  mountPre("v-log", false);
+  $("#lgMod").textContent = MOD_NAME[sess.module] || sess.module;
+  $("#lgWhen").textContent = fmtDate(new Date(sess.startedAt).toISOString());
+  $("#lgDur").textContent = fmtDur(sess.durationSec);
+  $("#lgCfg").textContent = cfgText(sess.cfg);
+  $("#lgContent").value = "";
+  show("log");
+  setTimeout(() => $("#lgContent").focus({preventScroll:true}), 350);
+}
+const CFG_LABEL = {
+  color:"color", brillo:"brillo", ruido:"ruido rosa", minutos:"duración",
+  patron:"patrón", inhalar:"inhalar", retener:"retener", exhalar:"exhalar",
+  pantalla:"pantalla", alarma:"alarma", objetivo:"despertar", modo:"modo"
+};
+const CFG_UNIT = {brillo:"%", ruido:"%", alarma:"%", minutos:" min", inhalar:" s", retener:" s", exhalar:" s"};
+const CFG_VALUE = {rojo:"rojo tenue", ambar:"ámbar", blanco:"blanco", negra:"negra", campo:"campo tenue"};
+function cfgText(cfg){
+  if(!cfg || !Object.keys(cfg).length) return "—";
+  return Object.entries(cfg).map(([k,v]) => {
+    if(k === "objetivo") v = fmtDate(v);
+    else if(CFG_VALUE[v]) v = CFG_VALUE[v];
+    return `${CFG_LABEL[k] || k} ${v}${CFG_UNIT[k] || ""}`;
+  }).join(" · ");
+}
+$("#lgSave").addEventListener("click", () => {
+  const txt = $("#lgContent").value.trim();
+  saveSession(pending, txt, txt === "");
+});
+$("#lgNothing").addEventListener("click", () => saveSession(pending, "", true));
+
+function saveSession(sess, content, empty, opts={}){
+  if(!sess) return;
+  S.sessions.unshift({
+    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
+    ts: new Date(sess.startedAt).toISOString(),
+    module: sess.module,
+    cfg: sess.cfg || {},
+    durationSec: Math.round(sess.durationSec || 0),
+    pre: {...preState},
+    content: content || "",
+    empty: !!empty,
+    verification: {status:"pendiente", text:"", ts:null}
+  });
+  save();
+  pending = null;
+  if(opts.silent) return;
+  lockedToLog = false;
+  stack = ["home","bitacora"];
+  show("bitacora", false);
+}
+
+/* ═══════════════════════ Bitácora ═══════════════════════ */
+function renderList(){
+  const el = $("#bList");
+  if(!S.sessions.length){
+    el.innerHTML = `<p class="small dim">Todavía no hay sesiones registradas.</p>`;
+    return;
+  }
+  el.innerHTML = S.sessions.map(s => {
+    const v = s.verification || {};
+    const mark = v.status === "confirmada" ? " · verificación confirmada"
+              : v.status === "no_confirmada" ? " · verificación no confirmada" : "";
+    return `<button class="entry" data-id="${s.id}">
+      <span class="m"><span>${esc(MOD_NAME[s.module]||s.module)}</span><span>${esc(fmtDate(s.ts))}</span></span>
+      <span class="c ${s.empty?"empty":""}">${s.empty ? "Sin contenido" : esc(s.content).replace(/\n/g,"<br>")}</span>
+      <span class="m dimmer" style="margin-top:4px">${esc(fmtDur(s.durationSec))}${mark}</span>
+    </button>`;
+  }).join("");
+  $$(".entry", el).forEach(b => b.addEventListener("click", () => openDetail(b.dataset.id)));
+}
+
+function renderStats(){
+  const n = S.sessions.length;
+  const withC = S.sessions.filter(s => !s.empty && s.content.trim()).length;
+  const empty = n - withC;
+  const ver = S.sessions.filter(s => s.verification && s.verification.status !== "pendiente");
+  const conf = ver.filter(s => s.verification.status === "confirmada").length;
+  const noconf = ver.length - conf;
+
+  const byMod = {};
+  S.sessions.forEach(s => {
+    const m = byMod[s.module] || (byMod[s.module] = {n:0, c:0, sec:0});
+    m.n++; m.sec += s.durationSec || 0;
+    if(!s.empty && s.content.trim()) m.c++;
+  });
+
+  $("#bStats").innerHTML = `
+    <div class="card">
+      <h3 style="margin-bottom:12px">Contenido</h3>
+      <div style="display:flex;gap:22px;margin-bottom:14px">
+        <div><div class="bigstat">${withC}</div><div class="small dim">con contenido</div></div>
+        <div><div class="bigstat">${empty}</div><div class="small dim">vacías</div></div>
+      </div>
+      <div class="stat"><span class="k">Sesiones registradas</span><span class="v">${n}</span></div>
+      <div class="stat"><span class="k">Ratio con contenido</span><span class="v">${n ? pct(withC,n)+"%" : "—"}</span></div>
+      <div class="stat"><span class="k">Ratio vacías</span><span class="v">${n ? pct(empty,n)+"%" : "—"}</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px">Verificación posterior</h3>
+      <div style="display:flex;gap:22px;margin-bottom:14px">
+        <div><div class="bigstat">${conf}</div><div class="small dim">confirmadas</div></div>
+        <div><div class="bigstat">${noconf}</div><div class="small dim">no confirmadas</div></div>
+      </div>
+      <div class="stat"><span class="k">Sesiones verificadas</span><span class="v">${ver.length}</span></div>
+      <div class="stat"><span class="k">Pendientes de verificar</span><span class="v">${n - ver.length}</span></div>
+      <div class="stat"><span class="k">Ratio de confirmación</span><span class="v">${ver.length ? pct(conf,ver.length)+"%" : "—"}</span></div>
+      <div class="stat"><span class="k">Confirmadas sobre el total</span><span class="v">${n ? pct(conf,n)+"%" : "—"}</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px">Por módulo</h3>
+      ${Object.keys(byMod).length ? Object.entries(byMod).map(([k,m]) =>
+        `<div class="stat"><span class="k">${esc(MOD_NAME[k]||k)}</span><span class="v">${m.c}/${m.n} con contenido · ${Math.round(m.sec/60)} min</span></div>`
+      ).join("") : `<p class="small dim" style="margin:0">Sin datos.</p>`}
+    </div>
+
+    <p class="small dimmer">Estos números no se ajustan ni se redondean a favor. No hay rachas, insignias ni felicitaciones: una sesión vacía cuenta exactamente igual que una fértil, y una verificación no confirmada pesa lo mismo que una confirmada. Una herramienta que solo cuenta los aciertos no es una herramienta.</p>
+  `;
+}
+
+/* ═══════════════════════ Detalle ═══════════════════════ */
+let detailId = null;
+function openDetail(id){
+  const s = S.sessions.find(x => x.id === id); if(!s) return;
+  detailId = id;
+  const v = s.verification || {status:"pendiente", text:""};
+  $("#dtBody").innerHTML = `
+    <div class="card">
+      <div class="stat"><span class="k">Módulo</span><span class="v">${esc(MOD_NAME[s.module]||s.module)}</span></div>
+      <div class="stat"><span class="k">Fecha y hora</span><span class="v">${esc(fmtDate(s.ts))}</span></div>
+      <div class="stat"><span class="k">Duración</span><span class="v">${esc(fmtDur(s.durationSec))}</span></div>
+      <div class="stat"><span class="k">Estado previo</span><span class="v" style="font-size:13px">agitación ${s.pre?.agitacion??"—"} · claridad ${s.pre?.claridad??"—"} · cansancio ${s.pre?.cansancio??"—"}</span></div>
+      <div class="stat"><span class="k">Configuración</span><span class="v" style="font-size:13px;color:var(--dim);text-align:right">${esc(cfgText(s.cfg))}</span></div>
+    </div>
+    <h3>Contenido</h3>
+    <div class="card" style="white-space:pre-wrap">${s.empty || !s.content.trim() ? '<span class="dimmer">Sin contenido.</span>' : esc(s.content)}</div>
+    <h3 style="margin-top:24px">Verificación posterior</h3>
+    <p class="small dimmer" style="margin-top:-4px">Vuelve aquí más adelante y anota si algo del contenido se correspondió con algo real. Anotar que no se correspondió es tan valioso como lo contrario.</p>
+    <div class="field">
+      <label>Resultado</label>
+      <select id="dtStatus">
+        <option value="pendiente">Pendiente</option>
+        <option value="confirmada">Confirmada</option>
+        <option value="no_confirmada">No confirmada</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Anotación</label>
+      <textarea id="dtText" style="min-height:120px"></textarea>
+    </div>
+    <button class="btn primary" id="dtSave"><span class="t">Guardar verificación</span></button>
+    <button class="btn ghost" id="dtDel"><span class="t">Eliminar esta sesión</span></button>
+  `;
+  $("#dtStatus").value = v.status || "pendiente";
+  $("#dtText").value = v.text || "";
+  $("#dtSave").addEventListener("click", () => {
+    s.verification = {status:$("#dtStatus").value, text:$("#dtText").value.trim(), ts:new Date().toISOString()};
+    save();
+    back();
+  });
+  $("#dtDel").addEventListener("click", () => {
+    if(!confirm("¿Eliminar esta sesión de la bitácora? No se puede deshacer.")) return;
+    S.sessions = S.sessions.filter(x => x.id !== detailId);
+    save();
+    back();
+  });
+  show("detalle");
+}
+
+/* ═══════════════════════ Exportación ═══════════════════════ */
+function download(name, text, mime){
+  const blob = new Blob([text], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function stamp(){ const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+
+function toMarkdown(){
+  const n = S.sessions.length;
+  const withC = S.sessions.filter(s => !s.empty && s.content.trim()).length;
+  const ver = S.sessions.filter(s => s.verification && s.verification.status !== "pendiente");
+  const conf = ver.filter(s => s.verification.status === "confirmada").length;
+  const L = [];
+  L.push("# Bitácora — Umbral", "");
+  L.push(`Exportado: ${fmtDate(new Date().toISOString())}`, "");
+  L.push("## Resumen", "");
+  L.push(`- Sesiones registradas: ${n}`);
+  L.push(`- Con contenido: ${withC} (${pct(withC,n)}%)`);
+  L.push(`- Vacías: ${n-withC} (${pct(n-withC,n)}%)`);
+  L.push(`- Verificadas: ${ver.length} — confirmadas ${conf}, no confirmadas ${ver.length-conf}`);
+  L.push(`- Ratio de confirmación: ${ver.length ? pct(conf,ver.length)+"%" : "sin datos"}`, "");
+  L.push("## Sesiones", "");
+  S.sessions.forEach(s => {
+    L.push(`### ${fmtDate(s.ts)} — ${MOD_NAME[s.module]||s.module} (${fmtDur(s.durationSec)})`, "");
+    L.push(`- Estado previo: agitación ${s.pre?.agitacion??"—"} · claridad ${s.pre?.claridad??"—"} · cansancio ${s.pre?.cansancio??"—"}`);
+    L.push(`- Configuración: ${cfgText(s.cfg)}`);
+    L.push("");
+    L.push("**Contenido**", "");
+    L.push(s.empty || !s.content.trim() ? "_Sin contenido._" : s.content.trim());
+    L.push("");
+    const v = s.verification || {};
+    const st = v.status === "confirmada" ? "Confirmada" : v.status === "no_confirmada" ? "No confirmada" : "Pendiente";
+    L.push(`**Verificación posterior:** ${st}${v.ts ? ` (${fmtDate(v.ts)})` : ""}`, "");
+    if(v.text) L.push(v.text.trim(), "");
+    L.push("---", "");
+  });
+  return L.join("\n");
+}
+$("#exMd").addEventListener("click", () => download(`umbral-bitacora-${stamp()}.md`, toMarkdown(), "text/markdown;charset=utf-8"));
+$("#exJson").addEventListener("click", () => download(`umbral-bitacora-${stamp()}.json`,
+  JSON.stringify({app:"umbral", version:1, exported:new Date().toISOString(), sessions:S.sessions, rc:S.rc, prefs:S.prefs}, null, 2),
+  "application/json;charset=utf-8"));
+
+$("#imBtn").addEventListener("click", () => $("#imFile").click());
+$("#imFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const data = JSON.parse(await f.text());
+    const incoming = Array.isArray(data.sessions) ? data.sessions : [];
+    const have = new Set(S.sessions.map(s => s.id));
+    let added = 0;
+    incoming.forEach(s => { if(s && s.id && !have.has(s.id)){ S.sessions.push(s); added++; } });
+    S.sessions.sort((a,b) => new Date(b.ts) - new Date(a.ts));
+    save(); renderList(); renderStats();
+    alert(`Importadas ${added} sesiones nuevas (${incoming.length - added} ya estaban).`);
+  }catch(err){ alert("No se pudo leer el archivo: no es un JSON válido de Umbral."); }
+  e.target.value = "";
+});
+$("#wipe").addEventListener("click", () => {
+  if(!confirm("Se borrarán todas las sesiones y ajustes de este dispositivo. No hay copia en ningún servidor. ¿Continuar?")) return;
+  if(!confirm("Confirma otra vez: esto es irreversible.")) return;
+  localStorage.removeItem(KEY);
+  location.reload();
+});
+
+/* ═══════════════════════ Aviso ═══════════════════════ */
+const AVISO = `Esta aplicación crea condiciones para estados de consciencia liminales. No es un tratamiento ni un sustituto de atención de salud. No la uses si tienes epilepsia fotosensible, psicosis, trastorno disociativo o si estás atravesando una crisis; los estados de disolución perceptiva pueden agravar esas condiciones. Interrumpe cualquier sesión que genere angustia. No la uses conduciendo ni en el agua.`;
+$("#avisoTexto").textContent = AVISO;
+$("#avisoTexto2").textContent = AVISO;
+$("#gateOk").addEventListener("click", () => {
+  S.avisoAceptado = true; save();
+  $("#gate").classList.remove("on");
+});
+
+/* ═══════════════════════ Init ═══════════════════════ */
+function updateHomeSub(){
+  const n = S.sessions.length;
+  const withC = S.sessions.filter(s => !s.empty && s.content.trim()).length;
+  $("#homeBitacoraSub").textContent = n
+    ? `${n} sesiones · ${withC} con contenido · ${n-withC} vacías.`
+    : "Registro y estadísticas.";
+}
+function init(){
+  // preferencias en la interfaz
+  setGzColor(P.gzColor); setGzMin(P.gzMin);
+  $("#gzBri").value = P.gzBri; $("#gzVol").value = P.gzVol; paintGz();
+  setRsPreset(P.rsPreset); setRsMin(P.rsMin);
+  $("#rsCustom").classList.toggle("hide", P.rsPreset !== "custom");
+  $("#rsIn").value = P.rsIn; $("#rsHold").value = P.rsHold; $("#rsOut").value = P.rsOut;
+  $("#cpMin").value = P.cpMin; $("#cpMinVal").textContent = P.cpMin + " min";
+  $("#cpVol").value = P.cpVol; $("#cpVolVal").textContent = P.cpVol + "%";
+  setCpScreen(P.cpScreen);
+  $("#wbH").value = P.wbH; $("#wbHVal").textContent = `${Math.floor(P.wbH/60)} h ${pad(P.wbH%60)} min`;
+  $("#wbTime").value = P.wbTime || "";
+  $("#wbVol").value = P.wbVol; $("#wbVolVal").textContent = P.wbVol + "%";
+  paintRC();
+  if(RC.on) scheduleRC();
+  updateHomeSub();
+
+  // El nodo de estado previo es único y se mueve a la vista que se está usando.
+  mountPre("v-ganzfeld", true);
+  $$("[data-go]").forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.go;
+    if(v === "ganzfeld") mountPre("v-ganzfeld", true);
+    if(v === "resp")     mountPre("v-resp", true);
+    if(v === "umbral")   mountPre("v-umbral", true);
+  }));
+  $$(".tabs [data-tab]").forEach(b => b.addEventListener("click", () => {
+    if(b.dataset.tab === "cap") mountPre("v-umbral", true);
+  }));
+
+  if(!S.avisoAceptado) $("#gate").classList.add("on");
+}
+init();
+
+/* salir de la app con una sesión en curso: avisar */
+window.addEventListener("beforeunload", e => {
+  if(current || lockedToLog || wbTick){ e.preventDefault(); e.returnValue = ""; }
+});
+
+/* service worker para uso sin conexión */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+})();
+</script>
+</body>
+</html>
